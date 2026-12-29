@@ -152,6 +152,10 @@
     { t: 0.15, speed: 0.22, dir: 1, color: '#f5d061', r: 5.5 },
     { t: 0.72, speed: 0.18, dir: -1, color: '#76c4d8', r: 5 },
   ];
+  const branchKnots = [
+    { bridgeIdx: 1, t: 0.72, r: 3, maxR: 11, growRate: 0.55 },
+    { bridgeIdx: 3, t: 0.28, r: 4, maxR: 11, growRate: 0.45 },
+  ];
 
   const BARRIER_CYCLE = [
     { name: 'red', color: '#e05245' },
@@ -298,6 +302,7 @@
       m.t = (idx * 0.22 + 0.08) % 0.85;
       m.speed = Math.abs(m.speed);
     });
+    branchKnots.forEach((k) => { k.r = 3; });
     setJawMm(17.5);
     spawnBranchTarget();
     overlay.classList.remove('visible');
@@ -373,6 +378,8 @@
     const cy = height * 0.56;
 
     snipAnim = 1.0;
+    // Snipping trims back any growing branch knots
+    branchKnots.forEach((k) => { k.r = Math.max(2, k.r - 4); });
 
     if (absDiff <= 0.22) {
       // PERFECT
@@ -917,6 +924,23 @@
     });
 
     // Rolling marbles along the narrow terrace bridges
+    // Growing branch knots on terrace bridges
+    branchKnots.forEach((k) => {
+      const b = narrowBridges[k.bridgeIdx];
+      if (!b) return;
+      const kx = b.x1 + (b.x2 - b.x1) * k.t;
+      const ky = b.y1 + (b.y2 - b.y1) * k.t;
+      ctx.fillStyle = '#5c3c22';
+      ctx.beginPath();
+      ctx.arc(kx, ky, k.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#8b6138';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(kx, ky, k.r * 0.55, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+
     marbles.forEach((m) => {
       if (m.crossed) return;
       const b = narrowBridges[m.bridgeIdx];
@@ -1268,6 +1292,13 @@
       if (p.x > 1.05) p.x = -0.05;
     }
 
+    // Grow branch knots over time during active play
+    if (running) {
+      for (const k of branchKnots) {
+        k.r = Math.min(k.maxR, k.r + k.growRate * dt);
+      }
+    }
+
     // Update marbles rolling along terrace bridges + collision detection
     const narrowBridgesNow = getNarrowBridges();
     const obstaclesNow = getObstacles();
@@ -1310,6 +1341,21 @@
             m.t = Math.max(0.05, Math.min(0.95, m.t + (m.speed >= 0 ? 0.04 : -0.04)));
             if (running) {
               spawnBurst(mx, my, '#f5e6c8', 6);
+              playClick();
+            }
+          }
+        }
+
+        // Marble collision with growing branch knots
+        for (const k of branchKnots) {
+          if (k.bridgeIdx !== m.bridgeIdx || k.r < 6) continue;
+          const kx = b.x1 + (b.x2 - b.x1) * k.t;
+          const ky = b.y1 + (b.y2 - b.y1) * k.t;
+          if (Math.hypot(mx - kx, my - ky) < m.r + k.r) {
+            m.speed = -m.speed;
+            m.t = Math.max(0.04, Math.min(0.96, m.t + (m.speed >= 0 ? 0.04 : -0.04)));
+            if (running) {
+              spawnBurst(kx, ky, '#8b6138', 7);
               playClick();
             }
           }
