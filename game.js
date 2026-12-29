@@ -745,7 +745,15 @@
 
     // Narrow bamboo/cedar bridges between terraces for rolling marbles
     const narrowBridges = getNarrowBridges();
+    const bridgesAligned = Math.abs(jawMm - 10.0) <= 1.6;
     narrowBridges.forEach((b) => {
+      // Alignment indicator dots at bridge ends
+      ctx.fillStyle = bridgesAligned ? 'rgba(103, 165, 86, 0.9)' : 'rgba(196, 84, 71, 0.8)';
+      ctx.beginPath();
+      ctx.arc(b.x1, b.y1, 5, 0, Math.PI * 2);
+      ctx.arc(b.x2, b.y2, 5, 0, Math.PI * 2);
+      ctx.fill();
+
       // Drop shadow under narrow track
       ctx.strokeStyle = 'rgba(40, 28, 14, 0.24)';
       ctx.lineWidth = 10;
@@ -1134,9 +1142,29 @@
     }
 
     // Update marbles rolling along terrace bridges
+    const narrowBridgesNow = getNarrowBridges();
+    const bridgesAligned = Math.abs(jawMm - 10.0) <= 1.6;
     for (const m of marbles) {
       m.t += m.speed * dt;
-      if (m.t > 1) m.t -= 1;
+      if (m.t >= 1) {
+        const b = narrowBridgesNow[m.bridgeIdx];
+        if (running && b) {
+          if (bridgesAligned) {
+            score += 25;
+            if (score > best) {
+              best = score;
+              localStorage.setItem('bonsai_micrometer_best', String(best));
+            }
+            spawnBurst(b.x2, b.y2 - 4, '#f5c75d', 8);
+            addFloatText(b.x2, b.y2 - 18, '+25 SAFE', '#3d6933');
+            updateHUD();
+          } else {
+            spawnBurst(b.x2, b.y2 + 6, '#c45447', 10);
+            addFloatText(b.x2, b.y2 - 18, 'MISALIGNED', '#a83c30');
+          }
+        }
+        m.t -= 1;
+      }
     }
 
     // Update marbles rolling across the main arched garden bridge
