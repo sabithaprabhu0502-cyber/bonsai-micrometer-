@@ -4,6 +4,9 @@
 
   // UI elements
   const scoreVal = document.getElementById('scoreVal');
+  const levelVal = document.getElementById('levelVal');
+  const marblesVal = document.getElementById('marblesVal');
+  const calibVal = document.getElementById('calibVal');
   const bestVal = document.getElementById('bestVal');
   const comboVal = document.getElementById('comboVal');
   const seasonBadge = document.getElementById('seasonBadge');
@@ -207,6 +210,11 @@
 
   function updateHUD() {
     scoreVal.textContent = String(score);
+    levelVal.textContent = String(Math.floor(score / 300) + 1);
+    marblesVal.textContent = String(marbles.length + archMarbles.length);
+    const aligned = Math.abs(jawMm - 10.0) <= 1.6;
+    calibVal.textContent = aligned ? 'ALIGNED' : 'ADJUST';
+    calibVal.style.color = aligned ? '#3d6933' : '#a83c30';
     bestVal.textContent = String(best);
     comboVal.textContent = `x${combo}`;
     const s = getSeason();
@@ -227,6 +235,9 @@
     }
     jawReadout.textContent = `${jawMm.toFixed(2)} mm`;
     jawSlider.value = String(Math.round((jawMm / MAX_MM) * 1000));
+    const aligned = Math.abs(jawMm - 10.0) <= 1.6;
+    calibVal.textContent = aligned ? 'ALIGNED' : 'ADJUST';
+    calibVal.style.color = aligned ? '#3d6933' : '#a83c30';
   }
 
   function spawnBranchTarget() {
