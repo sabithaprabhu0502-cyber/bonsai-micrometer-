@@ -493,6 +493,189 @@
     const potX = width * 0.16;
     const deskY = height * 0.84;
 
+    // --- Miniature terraced garden behind the desk ---
+    const gardenBaseY = deskY;
+
+    // Distant upper terrace hill
+    ctx.fillStyle = s.leafColors[1];
+    ctx.beginPath();
+    ctx.moveTo(0, gardenBaseY - 125);
+    ctx.quadraticCurveTo(width * 0.28, gardenBaseY - 210, width * 0.56, gardenBaseY - 150);
+    ctx.quadraticCurveTo(width * 0.78, gardenBaseY - 205, width, gardenBaseY - 135);
+    ctx.lineTo(width, gardenBaseY);
+    ctx.lineTo(0, gardenBaseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stone retaining wall for upper terrace
+    ctx.fillStyle = '#9a9184';
+    ctx.beginPath();
+    ctx.moveTo(0, gardenBaseY - 96);
+    ctx.quadraticCurveTo(width * 0.3, gardenBaseY - 138, width * 0.62, gardenBaseY - 102);
+    ctx.quadraticCurveTo(width * 0.82, gardenBaseY - 126, width, gardenBaseY - 92);
+    ctx.lineTo(width, gardenBaseY - 72);
+    ctx.quadraticCurveTo(width * 0.82, gardenBaseY - 106, width * 0.62, gardenBaseY - 82);
+    ctx.quadraticCurveTo(width * 0.3, gardenBaseY - 118, 0, gardenBaseY - 76);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle stone joints on upper wall
+    ctx.strokeStyle = 'rgba(58, 52, 44, 0.28)';
+    ctx.lineWidth = 1.2;
+    for (let x = 28; x < width; x += 38) {
+      const wave = Math.sin(x * 0.008) * 14;
+      ctx.beginPath();
+      ctx.moveTo(x, gardenBaseY - 104 + wave);
+      ctx.lineTo(x + 2, gardenBaseY - 82 + wave);
+      ctx.stroke();
+    }
+
+    // Middle mossy terrace
+    ctx.fillStyle = s.leafColors[0];
+    ctx.beginPath();
+    ctx.moveTo(0, gardenBaseY - 76);
+    ctx.quadraticCurveTo(width * 0.3, gardenBaseY - 118, width * 0.62, gardenBaseY - 82);
+    ctx.quadraticCurveTo(width * 0.82, gardenBaseY - 106, width, gardenBaseY - 72);
+    ctx.lineTo(width, gardenBaseY);
+    ctx.lineTo(0, gardenBaseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Bamboo stalks on the right upper terrace
+    const bambooX = width * 0.88;
+    for (let i = 0; i < 4; i++) {
+      const bx = bambooX + i * 16;
+      const bh = 120 + (i % 2) * 35;
+      const swayB = Math.sin(t * 0.9 + i) * 3;
+      ctx.strokeStyle = i % 2 === 0 ? '#5c7f47' : '#4a6a38';
+      ctx.lineWidth = 6 - (i % 2);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(bx, gardenBaseY - 88);
+      ctx.quadraticCurveTo(bx + swayB, gardenBaseY - 88 - bh * 0.5, bx + swayB * 1.4, gardenBaseY - 88 - bh);
+      ctx.stroke();
+
+      // Bamboo leaf tufts
+      ctx.fillStyle = s.leafColors[2];
+      ctx.beginPath();
+      ctx.ellipse(bx + swayB * 1.4 - 10, gardenBaseY - 88 - bh + 6, 12, 4, -0.4, 0, Math.PI * 2);
+      ctx.ellipse(bx + swayB * 1.4 + 10, gardenBaseY - 88 - bh + 10, 11, 3.5, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Distant sculpted garden shrubs & mini maples
+    const shrubs = [
+      { x: width * 0.36, y: gardenBaseY - 142, r: 28 },
+      { x: width * 0.42, y: gardenBaseY - 134, r: 22 },
+      { x: width * 0.72, y: gardenBaseY - 136, r: 30 },
+      { x: width * 0.79, y: gardenBaseY - 126, r: 21 },
+    ];
+    shrubs.forEach((sh, i) => {
+      ctx.fillStyle = s.leafColors[i % s.leafColors.length];
+      ctx.beginPath();
+      ctx.ellipse(sh.x, sh.y, sh.r, sh.r * 0.58, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Winding koi stream on lower terrace
+    const streamGrad = ctx.createLinearGradient(0, gardenBaseY - 62, 0, gardenBaseY);
+    streamGrad.addColorStop(0, '#7eb2c0');
+    streamGrad.addColorStop(1, '#4c7e90');
+    ctx.fillStyle = streamGrad;
+    ctx.beginPath();
+    ctx.moveTo(width * 0.24, gardenBaseY);
+    ctx.bezierCurveTo(width * 0.34, gardenBaseY - 46, width * 0.52, gardenBaseY - 58, width * 0.7, gardenBaseY - 28);
+    ctx.quadraticCurveTo(width * 0.84, gardenBaseY - 8, width * 0.92, gardenBaseY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Water shimmer ripples
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.45)';
+    ctx.lineWidth = 1.5;
+    for (let i = 0; i < 5; i++) {
+      const rx = width * (0.36 + i * 0.1) + Math.sin(t * 1.4 + i) * 6;
+      const ry = gardenBaseY - 20 - (i % 2) * 14;
+      ctx.beginPath();
+      ctx.moveTo(rx - 14, ry);
+      ctx.lineTo(rx + 14, ry);
+      ctx.stroke();
+    }
+
+    // Arched wooden garden bridge spanning the stream
+    const brX = width * 0.56;
+    const brY = gardenBaseY - 28;
+    const brW = 112;
+    ctx.save();
+    // Bridge shadow
+    ctx.fillStyle = 'rgba(30, 44, 48, 0.28)';
+    ctx.beginPath();
+    ctx.ellipse(brX, gardenBaseY - 12, brW * 0.48, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Red-lacquer curved deck
+    ctx.strokeStyle = '#9e4332';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(brX - brW / 2, brY + 12);
+    ctx.quadraticCurveTo(brX, brY - 28, brX + brW / 2, brY + 12);
+    ctx.stroke();
+
+    // Bridge top handrail
+    ctx.strokeStyle = '#bf5642';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(brX - brW / 2 + 4, brY - 2);
+    ctx.quadraticCurveTo(brX, brY - 44, brX + brW / 2 - 4, brY - 2);
+    ctx.stroke();
+
+    // Railing posts
+    ctx.lineWidth = 3;
+    for (let i = -2; i <= 2; i++) {
+      const px = brX + i * 22;
+      const tNorm = i / 2;
+      const deckY = brY - 14 + tNorm * tNorm * 22;
+      ctx.beginPath();
+      ctx.moveTo(px, deckY + 2);
+      ctx.lineTo(px, deckY - 14);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Tiny stone lantern (tōrō) near the bridge
+    const lx = width * 0.34;
+    const ly = gardenBaseY - 58;
+    ctx.fillStyle = '#8b8378';
+    ctx.fillRect(lx - 6, ly, 12, 16);
+    ctx.fillStyle = '#a39a8e';
+    ctx.fillRect(lx - 9, ly - 10, 18, 10);
+    // Warm lantern glow
+    ctx.fillStyle = 'rgba(255, 224, 140, 0.9)';
+    ctx.fillRect(lx - 4, ly - 7, 8, 5);
+    // Lantern roof
+    ctx.fillStyle = '#756d63';
+    ctx.beginPath();
+    ctx.moveTo(lx - 14, ly - 10);
+    ctx.lineTo(lx, ly - 22);
+    ctx.lineTo(lx + 14, ly - 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Stepping stones leading to the bridge
+    ctx.fillStyle = '#b5ada0';
+    const stones = [
+      { x: width * 0.41, y: gardenBaseY - 22, rx: 10, ry: 4 },
+      { x: width * 0.45, y: gardenBaseY - 18, rx: 9, ry: 3.5 },
+      { x: width * 0.68, y: gardenBaseY - 16, rx: 10, ry: 4 },
+      { x: width * 0.74, y: gardenBaseY - 12, rx: 11, ry: 4 },
+    ];
+    for (const st of stones) {
+      ctx.beginPath();
+      ctx.ellipse(st.x, st.y, st.rx, st.ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // --- Foreground hero bonsai tree in ceramic pot ---
     // Shadow under pot
     ctx.fillStyle = 'rgba(44, 30, 14, 0.2)';
     ctx.beginPath();
