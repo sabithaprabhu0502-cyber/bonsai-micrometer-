@@ -133,6 +133,21 @@
   const particles = [];
   const ambientPetals = [];
   const floatTexts = [];
+  const marbles = [
+    { bridgeIdx: 0, t: 0.1, speed: 0.28, color: '#e26a5a', r: 5 },
+    { bridgeIdx: 1, t: 0.55, speed: 0.24, color: '#4f9bb8', r: 4.5 },
+    { bridgeIdx: 2, t: 0.3, speed: 0.32, color: '#f0b849', r: 5 },
+    { bridgeIdx: 0, t: 0.65, speed: 0.28, color: '#78b86a', r: 4.5 },
+  ];
+
+  function getNarrowBridges() {
+    const deskY = height * 0.84;
+    return [
+      { x1: width * 0.24, y1: deskY - 122, x2: width * 0.39, y2: deskY - 96 },
+      { x1: width * 0.42, y1: deskY - 98, x2: width * 0.58, y2: deskY - 72 },
+      { x1: width * 0.66, y1: deskY - 108, x2: width * 0.82, y2: deskY - 76 },
+    ];
+  }
 
   // Initialize ambient petals
   for (let i = 0; i < 18; i++) {
@@ -697,6 +712,69 @@
       ctx.fill();
     }
 
+    // Narrow bamboo/cedar bridges between terraces for rolling marbles
+    const narrowBridges = getNarrowBridges();
+    narrowBridges.forEach((b) => {
+      // Drop shadow under narrow track
+      ctx.strokeStyle = 'rgba(40, 28, 14, 0.24)';
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1 + 5);
+      ctx.lineTo(b.x2, b.y2 + 5);
+      ctx.stroke();
+
+      // Main narrow wooden deck
+      ctx.strokeStyle = '#9c7244';
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+
+      // Recessed marble groove
+      ctx.strokeStyle = '#6f4f2a';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(b.x1, b.y1);
+      ctx.lineTo(b.x2, b.y2);
+      ctx.stroke();
+
+      // Tiny support posts
+      ctx.strokeStyle = '#6f4f2a';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(b.x1 + 6, b.y1 + 2);
+      ctx.lineTo(b.x1 + 6, b.y1 + 18);
+      ctx.moveTo(b.x2 - 6, b.y2 + 2);
+      ctx.lineTo(b.x2 - 6, b.y2 + 18);
+      ctx.stroke();
+    });
+
+    // Rolling marbles along the narrow terrace bridges
+    marbles.forEach((m) => {
+      const b = narrowBridges[m.bridgeIdx];
+      if (!b) return;
+      const mx = b.x1 + (b.x2 - b.x1) * m.t;
+      const my = b.y1 + (b.y2 - b.y1) * m.t - 3;
+
+      ctx.fillStyle = 'rgba(30, 20, 10, 0.28)';
+      ctx.beginPath();
+      ctx.ellipse(mx, my + m.r - 1, m.r * 0.9, m.r * 0.4, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = m.color;
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glossy specular highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.arc(mx - m.r * 0.32, my - m.r * 0.32, m.r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
     // --- Foreground hero bonsai tree in ceramic pot ---
     // Shadow under pot
     ctx.fillStyle = 'rgba(44, 30, 14, 0.2)';
@@ -1022,6 +1100,12 @@
       }
       if (p.x < -0.05) p.x = 1.05;
       if (p.x > 1.05) p.x = -0.05;
+    }
+
+    // Update marbles rolling along terrace bridges
+    for (const m of marbles) {
+      m.t += m.speed * dt;
+      if (m.t > 1) m.t -= 1;
     }
 
     // Update particles
