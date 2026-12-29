@@ -139,6 +139,10 @@
     { bridgeIdx: 2, t: 0.3, speed: 0.32, color: '#f0b849', r: 5 },
     { bridgeIdx: 0, t: 0.65, speed: 0.28, color: '#78b86a', r: 4.5 },
   ];
+  const archMarbles = [
+    { t: 0.15, speed: 0.22, dir: 1, color: '#f5d061', r: 5.5 },
+    { t: 0.72, speed: 0.18, dir: -1, color: '#76c4d8', r: 5 },
+  ];
 
   function getNarrowBridges() {
     const deskY = height * 0.84;
@@ -677,6 +681,30 @@
       ctx.lineTo(px, deckY - 14);
       ctx.stroke();
     }
+
+    // Marbles rolling across the main arched garden bridge
+    archMarbles.forEach((m) => {
+      const tNorm = m.t * 2 - 1;
+      const mx = brX + tNorm * (brW * 0.48);
+      // Quadratic bezier deck curve: P0=(brX-brW/2, brY+12), P1=(brX, brY-28), P2=(brX+brW/2, brY+12)
+      const inv = 1 - m.t;
+      const my = inv * inv * (brY + 12) + 2 * inv * m.t * (brY - 28) + m.t * m.t * (brY + 12) - m.r - 1;
+
+      ctx.fillStyle = 'rgba(28, 18, 12, 0.32)';
+      ctx.beginPath();
+      ctx.ellipse(mx, my + m.r, m.r * 0.9, m.r * 0.35, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = m.color;
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.beginPath();
+      ctx.arc(mx - m.r * 0.3, my - m.r * 0.3, m.r * 0.32, 0, Math.PI * 2);
+      ctx.fill();
+    });
     ctx.restore();
 
     // Tiny stone lantern (tōrō) near the bridge
@@ -1106,6 +1134,13 @@
     for (const m of marbles) {
       m.t += m.speed * dt;
       if (m.t > 1) m.t -= 1;
+    }
+
+    // Update marbles rolling across the main arched garden bridge
+    for (const m of archMarbles) {
+      m.t += m.speed * m.dir * dt;
+      if (m.t > 1) { m.t = 1; m.dir = -1; }
+      if (m.t < 0) { m.t = 0; m.dir = 1; }
     }
 
     // Update particles
