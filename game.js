@@ -153,6 +153,17 @@
     { t: 0.72, speed: 0.18, dir: -1, color: '#76c4d8', r: 5 },
   ];
 
+  const BARRIER_CYCLE = [
+    { name: 'red', color: '#e05245' },
+    { name: 'amber', color: '#f0a630' },
+    { name: 'cyan', color: '#35b7c9' },
+  ];
+
+  function getBarrierState(idx, timeSec) {
+    const phase = Math.floor(timeSec * 0.65 + idx) % BARRIER_CYCLE.length;
+    return BARRIER_CYCLE[phase];
+  }
+
   function getNarrowBridges() {
     const deskY = height * 0.84;
     // Three independent screw thimbles adjust different bridge groups
@@ -852,13 +863,14 @@
       ctx.arc(midX, midY, 6.5, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Red, amber, and cyan barriers that retract when calibrated
+      // Red, amber, and cyan barriers that cycle continuously & retract when calibrated
       if (!b.aligned) {
-        const bColor = barrierColors[idx % barrierColors.length];
+        const bState = getBarrierState(idx, t);
+        const bColor = bState.color;
         ctx.save();
         ctx.strokeStyle = bColor;
         ctx.shadowColor = bColor;
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 12;
         ctx.lineWidth = 5;
         ctx.lineCap = 'round';
         ctx.beginPath();
@@ -1269,6 +1281,24 @@
       if (b) {
         const mx = b.x1 + (b.x2 - b.x1) * m.t;
         const my = b.y1 + (b.y2 - b.y1) * m.t - 3;
+
+        // Cycling barrier effects on uncalibrated bridges near midpoint (t ≈ 0.5)
+        if (!b.aligned && Math.abs(m.t - 0.5) < 0.045) {
+          const bState = getBarrierState(m.bridgeIdx, t);
+          if (bState.name === 'red') {
+            m.speed = -Math.abs(m.speed);
+            m.t = 0.44;
+            if (running) {
+              spawnBurst(mx, my, bState.color, 7);
+              playClick();
+            }
+          } else if (bState.name === 'amber') {
+            m.speed = Math.sign(m.speed || 1) * 0.14;
+          } else if (bState.name === 'cyan') {
+            m.speed = Math.sign(m.speed || 1) * 0.48;
+            if (running) spawnBurst(mx, my, bState.color, 5);
+          }
+        }
 
         // Marble-to-obstacle collision detection
         for (const obs of obstaclesNow) {
