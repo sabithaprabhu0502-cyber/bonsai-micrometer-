@@ -156,6 +156,15 @@
     ];
   }
 
+  function getObstacles() {
+    const deskY = height * 0.84;
+    return [
+      { x: width * 0.34, y: deskY - 62, r: 12, label: 'lantern' },
+      { x: width * 0.50, y: deskY - 82, r: 10, label: 'rock' },
+      { x: width * 0.73, y: deskY - 88, r: 11, label: 'rock' },
+    ];
+  }
+
   // Initialize ambient petals
   for (let i = 0; i < 18; i++) {
     ambientPetals.push({
@@ -743,6 +752,19 @@
       ctx.fill();
     }
 
+    // Mossy rock obstacles on terraces (for marble collision detection)
+    getObstacles().forEach((obs) => {
+      if (obs.label !== 'rock') return;
+      ctx.fillStyle = '#7b746a';
+      ctx.beginPath();
+      ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = s.leafColors[1];
+      ctx.beginPath();
+      ctx.arc(obs.x - 2, obs.y - 3, obs.r * 0.55, Math.PI, Math.PI * 2);
+      ctx.fill();
+    });
+
     // Narrow bamboo/cedar bridges between terraces for rolling marbles
     const narrowBridges = getNarrowBridges();
     const bridgesAligned = Math.abs(jawMm - 10.0) <= 1.6;
@@ -1141,13 +1163,52 @@
       if (p.x > 1.05) p.x = -0.05;
     }
 
-    // Update marbles rolling along terrace bridges
+    // Update marbles rolling along terrace bridges + collision detection
     const narrowBridgesNow = getNarrowBridges();
+    const obstaclesNow = getObstacles();
     const bridgesAligned = Math.abs(jawMm - 10.0) <= 1.6;
-    for (const m of marbles) {
+    for (let i = 0; i < marbles.length; i++) {
+      const m = marbles[i];
       m.t += m.speed * dt;
+      const b = narrowBridgesNow[m.bridgeIdx];
+
+      if (b) {
+        const mx = b.x1 + (b.x2 - b.x1) * m.t;
+        const my = b.y1 + (b.y2 - b.y1) * m.t - 3;
+
+        // Marble-to-obstacle collision detection
+        for (const obs of obstaclesNow) {
+          const dx = mx - obs.x;
+          const dy = my - obs.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < m.r + obs.r) {
+            m.speed = -m.speed * 0.9;
+            m.t = Math.max(0.05, Math.min(0.95, m.t + (m.speed >= 0 ? 0.04 : -0.04)));
+            if (running) {
+              spawnBurst(mx, my, '#f5e6c8', 6);
+              playClick();
+            }
+          }
+        }
+
+        // Marble-to-marble collision detection on the same bridge
+        for (let j = i + 1; j < marbles.length; j++) {
+          const other = marbles[j];
+          if (other.bridgeIdx !== m.bridgeIdx) continue;
+          const ox = b.x1 + (b.x2 - b.x1) * other.t;
+          const oy = b.y1 + (b.y2 - b.y1) * other.t - 3;
+          if (Math.hypot(mx - ox, my - oy) < m.r + other.r + 1) {
+            const tmp = m.speed;
+            m.speed = other.speed;
+            other.speed = tmp;
+            m.t = Math.max(0.02, Math.min(0.98, m.t - 0.03));
+            other.t = Math.max(0.02, Math.min(0.98, other.t + 0.03));
+            if (running) playClick();
+          }
+        }
+      }
+
       if (m.t >= 1) {
-        const b = narrowBridgesNow[m.bridgeIdx];
         if (running && b) {
           if (bridgesAligned) {
             score += 25;
@@ -1164,6 +1225,8 @@
           }
         }
         m.t -= 1;
+      } else if (m.t < 0) {
+        m.t += 1;
       }
     }
 
