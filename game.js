@@ -12,6 +12,8 @@
   const seasonBadge = document.getElementById('seasonBadge');
   const harmonyIcons = document.getElementById('harmonyIcons');
   const jawSlider = document.getElementById('jawSlider');
+  const thimbleBSlider = document.getElementById('thimbleBSlider');
+  const thimbleCSlider = document.getElementById('thimbleCSlider');
   const jawReadout = document.getElementById('jawReadout');
   const nudgeLeft = document.getElementById('nudgeLeft');
   const nudgeRight = document.getElementById('nudgeRight');
@@ -117,6 +119,8 @@
   let seasonIdx = 0;
 
   let jawMm = 17.0;
+  let thimbleBMm = 14.4;
+  let thimbleCMm = 5.6;
   let toolX = 0.52;
   let toolY = 0.56;
   let lastClickStep = Math.round(jawMm * 5);
@@ -151,15 +155,16 @@
 
   function getNarrowBridges() {
     const deskY = height * 0.84;
-    // Screw thimble (jawMm 0..20) adjusts bridge elevation/tilt smoothly
-    const norm = (jawMm / MAX_MM) - 0.5; // -0.5 .. +0.5
-    const shift = norm * 48;
+    // Three independent screw thimbles adjust different bridge groups
+    const shiftA = ((jawMm / MAX_MM) - 0.5) * 48;
+    const shiftB = ((thimbleBMm / MAX_MM) - 0.5) * 48;
+    const shiftC = ((thimbleCMm / MAX_MM) - 0.5) * 48;
     return [
-      { x1: width * 0.20, y1: deskY - 148 - shift * 0.6, x2: width * 0.34, y2: deskY - 120 + shift * 0.65 },
-      { x1: width * 0.36, y1: deskY - 124 + shift * 0.5, x2: width * 0.50, y2: deskY - 96 - shift * 0.75 },
-      { x1: width * 0.52, y1: deskY - 102 - shift * 0.7, x2: width * 0.67, y2: deskY - 76 + shift * 0.6 },
-      { x1: width * 0.69, y1: deskY - 136 + shift * 0.6, x2: width * 0.84, y2: deskY - 108 - shift * 0.65 },
-      { x1: width * 0.30, y1: deskY - 82 - shift * 0.55, x2: width * 0.46, y2: deskY - 62 + shift * 0.55 },
+      { x1: width * 0.20, y1: deskY - 148 - shiftA * 0.6, x2: width * 0.34, y2: deskY - 120 + shiftA * 0.65, aligned: Math.abs(jawMm - 10.0) <= 1.6 },
+      { x1: width * 0.36, y1: deskY - 124 + shiftA * 0.5, x2: width * 0.50, y2: deskY - 96 - shiftA * 0.75, aligned: Math.abs(jawMm - 10.0) <= 1.6 },
+      { x1: width * 0.52, y1: deskY - 102 - shiftB * 0.7, x2: width * 0.67, y2: deskY - 76 + shiftB * 0.6, aligned: Math.abs(thimbleBMm - 10.0) <= 1.6 },
+      { x1: width * 0.69, y1: deskY - 136 + shiftB * 0.6, x2: width * 0.84, y2: deskY - 108 - shiftB * 0.65, aligned: Math.abs(thimbleBMm - 10.0) <= 1.6 },
+      { x1: width * 0.30, y1: deskY - 82 - shiftC * 0.55, x2: width * 0.46, y2: deskY - 62 + shiftC * 0.55, aligned: Math.abs(thimbleCMm - 10.0) <= 1.6 },
     ];
   }
 
@@ -212,12 +217,20 @@
     }
   }
 
+  function areAllAligned() {
+    return (
+      Math.abs(jawMm - 10.0) <= 1.6 &&
+      Math.abs(thimbleBMm - 10.0) <= 1.6 &&
+      Math.abs(thimbleCMm - 10.0) <= 1.6
+    );
+  }
+
   function updateHUD() {
     scoreVal.textContent = String(score);
     levelVal.textContent = String(Math.floor(score / 300) + 1);
     const crossedCount = marbles.filter((m) => m.crossed).length;
     marblesVal.textContent = `${crossedCount}/${marbles.length}`;
-    const aligned = Math.abs(jawMm - 10.0) <= 1.6;
+    const aligned = areAllAligned();
     calibVal.textContent = aligned ? 'ALIGNED' : 'ADJUST';
     calibVal.style.color = aligned ? '#3d6933' : '#a83c30';
     bestVal.textContent = String(best);
@@ -422,6 +435,22 @@
     ensureAudio();
     setJawMm((Number(jawSlider.value) / 1000) * MAX_MM);
   });
+
+  if (thimbleBSlider) {
+    thimbleBSlider.addEventListener('input', () => {
+      ensureAudio();
+      thimbleBMm = (Number(thimbleBSlider.value) / 1000) * MAX_MM;
+      updateHUD();
+    });
+  }
+
+  if (thimbleCSlider) {
+    thimbleCSlider.addEventListener('input', () => {
+      ensureAudio();
+      thimbleCMm = (Number(thimbleCSlider.value) / 1000) * MAX_MM;
+      updateHUD();
+    });
+  }
 
   nudgeLeft.addEventListener('click', () => {
     ensureAudio();
@@ -806,18 +835,17 @@
 
     // Narrow bamboo/cedar bridges between terraces for rolling marbles
     const narrowBridges = getNarrowBridges();
-    const bridgesAligned = Math.abs(jawMm - 10.0) <= 1.6;
     narrowBridges.forEach((b) => {
       // Alignment indicator dots & brass micrometer node at bridge midpoint
       const midX = (b.x1 + b.x2) * 0.5;
       const midY = (b.y1 + b.y2) * 0.5;
-      ctx.fillStyle = bridgesAligned ? 'rgba(103, 165, 86, 0.92)' : 'rgba(196, 84, 71, 0.82)';
+      ctx.fillStyle = b.aligned ? 'rgba(103, 165, 86, 0.92)' : 'rgba(196, 84, 71, 0.82)';
       ctx.beginPath();
       ctx.arc(b.x1, b.y1, 5, 0, Math.PI * 2);
       ctx.arc(b.x2, b.y2, 5, 0, Math.PI * 2);
       ctx.fill();
 
-      ctx.strokeStyle = bridgesAligned ? '#d8f0c8' : '#f0c975';
+      ctx.strokeStyle = b.aligned ? '#d8f0c8' : '#f0c975';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.arc(midX, midY, 6.5, 0, Math.PI * 2);
@@ -1259,7 +1287,7 @@
 
       if (m.t >= 1) {
         if (running && b) {
-          if (bridgesAligned) {
+          if (b.aligned) {
             m.crossed = true;
             score += 25;
             if (score > best) {

@@ -74,8 +74,14 @@
     <footer class="toolbar">
       <div class="fine-controls">
         <button id="nudgeLeft" class="btn icon" title="Loosen jaw (Left / A)">−</button>
-        <input id="jawSlider" type="range" min="0" max="1000" value="850" aria-label="Micrometer jaw opening" />
+        <input id="jawSlider" type="range" min="0" max="1000" value="850" aria-label="Thimble A (Bridges 1 & 2)" />
         <button id="nudgeRight" class="btn icon" title="Tighten jaw (Right / D)">+</button>
+      </div>
+      <div class="fine-controls">
+        <span class="readout-label">B</span>
+        <input id="thimbleBSlider" type="range" min="0" max="1000" value="720" aria-label="Thimble B (Bridges 3 & 4)" />
+        <span class="readout-label">C</span>
+        <input id="thimbleCSlider" type="range" min="0" max="1000" value="280" aria-label="Thimble C (Bridge 5)" />
       </div>
       <div class="readout-pill">
         <span class="readout-label">JAW</span>
