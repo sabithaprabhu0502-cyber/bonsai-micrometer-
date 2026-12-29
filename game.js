@@ -138,9 +138,11 @@
   const floatTexts = [];
   const marbles = [
     { bridgeIdx: 0, t: 0.1, speed: 0.28, color: '#e26a5a', r: 5, crossed: false },
-    { bridgeIdx: 1, t: 0.55, speed: 0.24, color: '#4f9bb8', r: 4.5, crossed: false },
-    { bridgeIdx: 2, t: 0.3, speed: 0.32, color: '#f0b849', r: 5, crossed: false },
-    { bridgeIdx: 0, t: 0.65, speed: 0.28, color: '#78b86a', r: 4.5, crossed: false },
+    { bridgeIdx: 1, t: 0.52, speed: 0.24, color: '#4f9bb8', r: 4.5, crossed: false },
+    { bridgeIdx: 2, t: 0.26, speed: 0.32, color: '#f0b849', r: 5, crossed: false },
+    { bridgeIdx: 3, t: 0.4, speed: 0.29, color: '#78b86a', r: 4.5, crossed: false },
+    { bridgeIdx: 4, t: 0.18, speed: 0.35, color: '#b876c9', r: 5, crossed: false },
+    { bridgeIdx: 0, t: 0.62, speed: 0.27, color: '#e8954f', r: 4.5, crossed: false },
   ];
   const archMarbles = [
     { t: 0.15, speed: 0.22, dir: 1, color: '#f5d061', r: 5.5 },
@@ -151,11 +153,13 @@
     const deskY = height * 0.84;
     // Screw thimble (jawMm 0..20) adjusts bridge elevation/tilt smoothly
     const norm = (jawMm / MAX_MM) - 0.5; // -0.5 .. +0.5
-    const shift = norm * 44;
+    const shift = norm * 48;
     return [
-      { x1: width * 0.24, y1: deskY - 122 - shift * 0.6, x2: width * 0.39, y2: deskY - 96 + shift * 0.7 },
-      { x1: width * 0.42, y1: deskY - 98 + shift * 0.5, x2: width * 0.58, y2: deskY - 72 - shift * 0.8 },
-      { x1: width * 0.66, y1: deskY - 108 - shift * 0.7, x2: width * 0.82, y2: deskY - 76 + shift * 0.6 },
+      { x1: width * 0.20, y1: deskY - 148 - shift * 0.6, x2: width * 0.34, y2: deskY - 120 + shift * 0.65 },
+      { x1: width * 0.36, y1: deskY - 124 + shift * 0.5, x2: width * 0.50, y2: deskY - 96 - shift * 0.75 },
+      { x1: width * 0.52, y1: deskY - 102 - shift * 0.7, x2: width * 0.67, y2: deskY - 76 + shift * 0.6 },
+      { x1: width * 0.69, y1: deskY - 136 + shift * 0.6, x2: width * 0.84, y2: deskY - 108 - shift * 0.65 },
+      { x1: width * 0.30, y1: deskY - 82 - shift * 0.55, x2: width * 0.46, y2: deskY - 62 + shift * 0.55 },
     ];
   }
 
@@ -804,12 +808,20 @@
     const narrowBridges = getNarrowBridges();
     const bridgesAligned = Math.abs(jawMm - 10.0) <= 1.6;
     narrowBridges.forEach((b) => {
-      // Alignment indicator dots at bridge ends
-      ctx.fillStyle = bridgesAligned ? 'rgba(103, 165, 86, 0.9)' : 'rgba(196, 84, 71, 0.8)';
+      // Alignment indicator dots & brass micrometer node at bridge midpoint
+      const midX = (b.x1 + b.x2) * 0.5;
+      const midY = (b.y1 + b.y2) * 0.5;
+      ctx.fillStyle = bridgesAligned ? 'rgba(103, 165, 86, 0.92)' : 'rgba(196, 84, 71, 0.82)';
       ctx.beginPath();
       ctx.arc(b.x1, b.y1, 5, 0, Math.PI * 2);
       ctx.arc(b.x2, b.y2, 5, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.strokeStyle = bridgesAligned ? '#d8f0c8' : '#f0c975';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(midX, midY, 6.5, 0, Math.PI * 2);
+      ctx.stroke();
 
       // Drop shadow under narrow track
       ctx.strokeStyle = 'rgba(40, 28, 14, 0.24)';
