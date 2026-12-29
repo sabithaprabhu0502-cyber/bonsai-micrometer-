@@ -930,6 +930,15 @@
       if (!b) return;
       const kx = b.x1 + (b.x2 - b.x1) * k.t;
       const ky = b.y1 + (b.y2 - b.y1) * k.t;
+      if (k.r >= 6) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(224, 82, 69, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(kx, ky, k.r + 3 + Math.sin(t * 7) * 1.5, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.fillStyle = '#5c3c22';
       ctx.beginPath();
       ctx.arc(kx, ky, k.r, 0, Math.PI * 2);
@@ -1292,10 +1301,20 @@
       if (p.x > 1.05) p.x = -0.05;
     }
 
-    // Grow branch knots over time during active play
+    // Grow branch knots over time during active play & occasionally spawn a new knot
     if (running) {
       for (const k of branchKnots) {
         k.r = Math.min(k.maxR, k.r + k.growRate * dt);
+      }
+      if (branchKnots.length < 5 && Math.random() < dt * 0.08) {
+        const idx = Math.floor(Math.random() * 5);
+        branchKnots.push({
+          bridgeIdx: idx,
+          t: 0.25 + Math.random() * 0.5,
+          r: 2.5,
+          maxR: 11,
+          growRate: 0.5 + Math.random() * 0.25,
+        });
       }
     }
 
