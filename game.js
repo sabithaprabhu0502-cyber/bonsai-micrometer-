@@ -137,10 +137,10 @@
   const ambientPetals = [];
   const floatTexts = [];
   const marbles = [
-    { bridgeIdx: 0, t: 0.1, speed: 0.28, color: '#e26a5a', r: 5 },
-    { bridgeIdx: 1, t: 0.55, speed: 0.24, color: '#4f9bb8', r: 4.5 },
-    { bridgeIdx: 2, t: 0.3, speed: 0.32, color: '#f0b849', r: 5 },
-    { bridgeIdx: 0, t: 0.65, speed: 0.28, color: '#78b86a', r: 4.5 },
+    { bridgeIdx: 0, t: 0.1, speed: 0.28, color: '#e26a5a', r: 5, crossed: false },
+    { bridgeIdx: 1, t: 0.55, speed: 0.24, color: '#4f9bb8', r: 4.5, crossed: false },
+    { bridgeIdx: 2, t: 0.3, speed: 0.32, color: '#f0b849', r: 5, crossed: false },
+    { bridgeIdx: 0, t: 0.65, speed: 0.28, color: '#78b86a', r: 4.5, crossed: false },
   ];
   const archMarbles = [
     { t: 0.15, speed: 0.22, dir: 1, color: '#f5d061', r: 5.5 },
@@ -211,7 +211,8 @@
   function updateHUD() {
     scoreVal.textContent = String(score);
     levelVal.textContent = String(Math.floor(score / 300) + 1);
-    marblesVal.textContent = String(marbles.length + archMarbles.length);
+    const crossedCount = marbles.filter((m) => m.crossed).length;
+    marblesVal.textContent = `${crossedCount}/${marbles.length}`;
     const aligned = Math.abs(jawMm - 10.0) <= 1.6;
     calibVal.textContent = aligned ? 'ALIGNED' : 'ADJUST';
     calibVal.style.color = aligned ? '#3d6933' : '#a83c30';
@@ -264,11 +265,34 @@
     seasonIdx = 0;
     particles.length = 0;
     floatTexts.length = 0;
+    marbles.forEach((m, idx) => {
+      m.crossed = false;
+      m.t = (idx * 0.22 + 0.08) % 0.85;
+      m.speed = Math.abs(m.speed);
+    });
     setJawMm(17.5);
     spawnBranchTarget();
     overlay.classList.remove('visible');
     overlayStats.classList.add('hidden');
     updateHUD();
+  }
+
+  function winGame() {
+    running = false;
+    gameOver = true;
+    if (score > best) {
+      best = score;
+      localStorage.setItem('bonsai_micrometer_best', String(best));
+    }
+    updateHUD();
+    overlayTitle.textContent = 'Garden Calibrated!';
+    overlayDesc.textContent = 'Every marble crossed the aligned bonsai bridges safely. Your precision brought harmony to the garden.';
+    finalScore.textContent = String(score);
+    finalCuts.textContent = String(cutsMade);
+    finalPerfects.textContent = String(perfects);
+    overlayStats.classList.remove('hidden');
+    startBtn.textContent = 'Play Again';
+    overlay.classList.add('visible');
   }
 
   function endGame() {
@@ -825,6 +849,7 @@
 
     // Rolling marbles along the narrow terrace bridges
     marbles.forEach((m) => {
+      if (m.crossed) return;
       const b = narrowBridges[m.bridgeIdx];
       if (!b) return;
       const mx = b.x1 + (b.x2 - b.x1) * m.t;
@@ -1180,6 +1205,7 @@
     const bridgesAligned = Math.abs(jawMm - 10.0) <= 1.6;
     for (let i = 0; i < marbles.length; i++) {
       const m = marbles[i];
+      if (m.crossed) continue;
       m.t += m.speed * dt;
       const b = narrowBridgesNow[m.bridgeIdx];
 
@@ -1222,14 +1248,19 @@
       if (m.t >= 1) {
         if (running && b) {
           if (bridgesAligned) {
+            m.crossed = true;
             score += 25;
             if (score > best) {
               best = score;
               localStorage.setItem('bonsai_micrometer_best', String(best));
             }
-            spawnBurst(b.x2, b.y2 - 4, '#f5c75d', 8);
+            spawnBurst(b.x2, b.y2 - 4, '#f5c75d', 12);
             addFloatText(b.x2, b.y2 - 18, '+25 SAFE', '#3d6933');
             updateHUD();
+            if (marbles.every((mb) => mb.crossed)) {
+              playSnip('perfect');
+              setTimeout(winGame, 320);
+            }
           } else {
             spawnBurst(b.x2, b.y2 + 6, '#c45447', 10);
             addFloatText(b.x2, b.y2 - 18, 'MISALIGNED', '#a83c30');
