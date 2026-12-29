@@ -17,6 +17,7 @@
   const jawReadout = document.getElementById('jawReadout');
   const nudgeLeft = document.getElementById('nudgeLeft');
   const nudgeRight = document.getElementById('nudgeRight');
+  const syncBtn = document.getElementById('syncBtn');
   const snipBtn = document.getElementById('snipBtn');
   const soundBtn = document.getElementById('soundBtn');
   const restartBtn = document.getElementById('restartBtn');
@@ -441,6 +442,19 @@
   // Input listeners
   startBtn.addEventListener('click', startGame);
   restartBtn.addEventListener('click', startGame);
+  function syncAllNodes() {
+    ensureAudio();
+    setJawMm(10.0);
+    thimbleBMm = 10.0;
+    thimbleCMm = 10.0;
+    if (thimbleBSlider) thimbleBSlider.value = '500';
+    if (thimbleCSlider) thimbleCSlider.value = '500';
+    updateHUD();
+    playClick();
+    if (running) addFloatText(width * 0.5, height * 0.4, 'NODES SYNCED', '#3d6933');
+  }
+
+  if (syncBtn) syncBtn.addEventListener('click', syncAllNodes);
   snipBtn.addEventListener('click', attemptSnip);
 
   soundBtn.addEventListener('click', () => {
@@ -529,6 +543,8 @@
       keys.close = true;
     } else if (e.key === 'e' || e.key === 'E') {
       keys.open = true;
+    } else if (e.key === 'r' || e.key === 'R') {
+      syncAllNodes();
     } else if (e.key === ' ' || e.key === 'Enter') {
       if (running) {
         e.preventDefault();
