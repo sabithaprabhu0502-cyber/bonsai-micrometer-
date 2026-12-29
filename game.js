@@ -114,6 +114,8 @@
   let seasonIdx = 0;
 
   let jawMm = 17.0;
+  let toolX = 0.52;
+  let toolY = 0.56;
   let lastClickStep = Math.round(jawMm * 5);
   let targetMm = 8.4;
   let swayAmp = 0;
@@ -127,7 +129,7 @@
   let branchGrow = 1;
   let isDragging = false;
 
-  const keys = { left: false, right: false };
+  const keys = { left: false, right: false, up: false, down: false, open: false, close: false };
   const particles = [];
   const ambientPetals = [];
   const floatTexts = [];
@@ -363,7 +365,7 @@
   function pointerToMm(clientX) {
     const rect = canvas.getBoundingClientRect();
     const x = clientX - rect.left;
-    const center = width * 0.52;
+    const center = width * toolX;
     const pxPerMm = getPxPerMm();
     return (x - center) / pxPerMm;
   }
@@ -373,12 +375,16 @@
     ensureAudio();
     isDragging = true;
     canvas.setPointerCapture(e.pointerId);
-    setJawMm(pointerToMm(e.clientX));
+    const rect = canvas.getBoundingClientRect();
+    toolX = Math.max(0.18, Math.min(0.84, (e.clientX - rect.left) / width));
+    toolY = Math.max(0.22, Math.min(0.82, (e.clientY - rect.top) / height));
   });
 
   canvas.addEventListener('pointermove', (e) => {
     if (!running || !isDragging) return;
-    setJawMm(pointerToMm(e.clientX));
+    const rect = canvas.getBoundingClientRect();
+    toolX = Math.max(0.18, Math.min(0.84, (e.clientX - rect.left) / width));
+    toolY = Math.max(0.22, Math.min(0.82, (e.clientY - rect.top) / height));
   });
 
   canvas.addEventListener('pointerup', () => {
@@ -398,6 +404,14 @@
       keys.left = true;
     } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
       keys.right = true;
+    } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      keys.up = true;
+    } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      keys.down = true;
+    } else if (e.key === 'q' || e.key === 'Q') {
+      keys.close = true;
+    } else if (e.key === 'e' || e.key === 'E') {
+      keys.open = true;
     } else if (e.key === ' ' || e.key === 'Enter') {
       if (running) {
         e.preventDefault();
@@ -414,6 +428,14 @@
       keys.left = false;
     } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
       keys.right = false;
+    } else if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      keys.up = false;
+    } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+      keys.down = false;
+    } else if (e.key === 'q' || e.key === 'Q') {
+      keys.close = false;
+    } else if (e.key === 'e' || e.key === 'E') {
+      keys.open = false;
     }
   });
 
@@ -746,8 +768,8 @@
 
   function drawMicrometer(s, t) {
     const pxPerMm = getPxPerMm();
-    const anvilX = width * 0.52;
-    const centerY = height * 0.56;
+    const anvilX = width * toolX;
+    const centerY = height * toolY;
     const jawX = anvilX + jawMm * pxPerMm;
     const branchWidthPx = currentLiveMm * pxPerMm * branchGrow;
     const diff = Math.abs(jawMm - currentLiveMm);
@@ -970,9 +992,15 @@
 
     // Keyboard fine control
     if (running) {
-      const speed = 5.2;
-      if (keys.left) setJawMm(jawMm - speed * dt);
-      if (keys.right) setJawMm(jawMm + speed * dt);
+      const moveSpeed = 0.42;
+      if (keys.left) toolX = Math.max(0.18, toolX - moveSpeed * dt);
+      if (keys.right) toolX = Math.min(0.84, toolX + moveSpeed * dt);
+      if (keys.up) toolY = Math.max(0.22, toolY - moveSpeed * dt);
+      if (keys.down) toolY = Math.min(0.82, toolY + moveSpeed * dt);
+
+      const jawSpeed = 5.2;
+      if (keys.close) setJawMm(jawMm - jawSpeed * dt);
+      if (keys.open) setJawMm(jawMm + jawSpeed * dt);
 
       swayPhase += dt * swaySpeed;
       currentLiveMm = Math.max(2.0, Math.min(18.5, targetMm + Math.sin(swayPhase) * swayAmp));
