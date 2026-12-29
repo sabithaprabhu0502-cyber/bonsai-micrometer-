@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Bonsai Micrometer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="hud">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>Bonsai Micrometer</h1>
+        <span id="seasonBadge" class="badge">Spring</span>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <span class="stat-label">Score</span>
+          <span id="scoreVal" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Best</span>
+          <span id="bestVal" class="stat-value">0</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Combo</span>
+          <span id="comboVal" class="stat-value">x1</span>
+        </div>
+        <div class="stat harmony" aria-label="Harmony remaining">
+          <span class="stat-label">Harmony</span>
+          <div id="harmonyIcons" class="petals"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="gameCanvas"></canvas>
+
+      <div id="overlay" class="overlay visible">
+        <div class="overlay-card">
+          <p class="eyebrow">Precision Studio</p>
+          <h2 id="overlayTitle">Bonsai Micrometer</h2>
+          <p id="overlayDesc" class="overlay-desc">
+            Close the brass jaws cleanly onto the living branch node. Match the exact diameter before the breeze shifts, then snip.
+          </p>
+          <div id="overlayStats" class="overlay-stats hidden">
+            <div><span>Final Score</span><strong id="finalScore">0</strong></div>
+            <div><span>Cuts Made</span><strong id="finalCuts">0</strong></div>
+            <div><span>Perfects</span><strong id="finalPerfects">0</strong></div>
+          </div>
+          <div class="controls-hint">
+            <span>Move / Drag</span>
+            <span>← → / A D</span>
+            <span>Scroll</span>
+            <span>Space to Snip</span>
+          </div>
+          <button id="startBtn" class="btn primary">Begin Pruning</button>
+        </div>
+      </div>
+    </main>
+
+    <footer class="toolbar">
+      <div class="fine-controls">
+        <button id="nudgeLeft" class="btn icon" title="Loosen jaw (Left / A)">−</button>
+        <input id="jawSlider" type="range" min="0" max="1000" value="850" aria-label="Micrometer jaw opening" />
+        <button id="nudgeRight" class="btn icon" title="Tighten jaw (Right / D)">+</button>
+      </div>
+      <div class="readout-pill">
+        <span class="readout-label">JAW</span>
+        <strong id="jawReadout">17.00 mm</strong>
+      </div>
+      <div class="actions">
+        <button id="snipBtn" class="btn primary">Snip</button>
+        <button id="soundBtn" class="btn ghost" title="Toggle Sound">Sound: On</button>
+        <button id="restartBtn" class="btn ghost" title="Restart">Restart</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
