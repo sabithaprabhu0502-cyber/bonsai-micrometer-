@@ -835,7 +835,8 @@
 
     // Narrow bamboo/cedar bridges between terraces for rolling marbles
     const narrowBridges = getNarrowBridges();
-    narrowBridges.forEach((b) => {
+    const barrierColors = ['#e05245', '#f0a630', '#35b7c9'];
+    narrowBridges.forEach((b, idx) => {
       // Alignment indicator dots & brass micrometer node at bridge midpoint
       const midX = (b.x1 + b.x2) * 0.5;
       const midY = (b.y1 + b.y2) * 0.5;
@@ -850,6 +851,22 @@
       ctx.beginPath();
       ctx.arc(midX, midY, 6.5, 0, Math.PI * 2);
       ctx.stroke();
+
+      // Red, amber, and cyan barriers that retract when calibrated
+      if (!b.aligned) {
+        const bColor = barrierColors[idx % barrierColors.length];
+        ctx.save();
+        ctx.strokeStyle = bColor;
+        ctx.shadowColor = bColor;
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(midX, midY - 18);
+        ctx.lineTo(midX, midY + 8);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Drop shadow under narrow track
       ctx.strokeStyle = 'rgba(40, 28, 14, 0.24)';
