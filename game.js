@@ -6,6 +6,7 @@
   const scoreVal = document.getElementById('scoreVal');
   const levelVal = document.getElementById('levelVal');
   const marblesVal = document.getElementById('marblesVal');
+  const barrierVal = document.getElementById('barrierVal');
   const calibVal = document.getElementById('calibVal');
   const bestVal = document.getElementById('bestVal');
   const comboVal = document.getElementById('comboVal');
@@ -241,13 +242,24 @@
     );
   }
 
+  function getCalibrationProgress() {
+    const diffs = [
+      Math.abs(jawMm - 10.0),
+      Math.abs(thimbleBMm - 10.0),
+      Math.abs(thimbleCMm - 10.0),
+    ];
+    const avgRatio = diffs.reduce((acc, d) => acc + Math.max(0, 1 - d / 10), 0) / 3;
+    return Math.round(avgRatio * 100);
+  }
+
   function updateHUD() {
     scoreVal.textContent = String(score);
     levelVal.textContent = String(Math.floor(score / 300) + 1);
-    const crossedCount = marbles.filter((m) => m.crossed).length;
-    marblesVal.textContent = `${crossedCount}/${marbles.length}`;
+    const remaining = marbles.filter((m) => !m.crossed).length;
+    marblesVal.textContent = String(remaining);
+    const pct = getCalibrationProgress();
     const aligned = areAllAligned();
-    calibVal.textContent = aligned ? 'ALIGNED' : 'ADJUST';
+    calibVal.textContent = aligned ? '100% READY' : `${pct}%`;
     calibVal.style.color = aligned ? '#3d6933' : '#a83c30';
     bestVal.textContent = String(best);
     comboVal.textContent = `x${combo}`;
@@ -1462,6 +1474,13 @@
       f.y -= 42 * dt;
       f.life -= dt * 0.95;
       if (f.life <= 0) floatTexts.splice(i, 1);
+    }
+
+    // Live barrier phase indicator in HUD
+    if (barrierVal) {
+      const activePhase = getBarrierState(0, t);
+      barrierVal.textContent = activePhase.name.toUpperCase();
+      barrierVal.style.color = activePhase.color;
     }
 
     // Render
