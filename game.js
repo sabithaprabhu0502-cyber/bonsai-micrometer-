@@ -146,10 +146,13 @@
 
   function getNarrowBridges() {
     const deskY = height * 0.84;
+    // Screw thimble (jawMm 0..20) adjusts bridge elevation/tilt smoothly
+    const norm = (jawMm / MAX_MM) - 0.5; // -0.5 .. +0.5
+    const shift = norm * 44;
     return [
-      { x1: width * 0.24, y1: deskY - 122, x2: width * 0.39, y2: deskY - 96 },
-      { x1: width * 0.42, y1: deskY - 98, x2: width * 0.58, y2: deskY - 72 },
-      { x1: width * 0.66, y1: deskY - 108, x2: width * 0.82, y2: deskY - 76 },
+      { x1: width * 0.24, y1: deskY - 122 - shift * 0.6, x2: width * 0.39, y2: deskY - 96 + shift * 0.7 },
+      { x1: width * 0.42, y1: deskY - 98 + shift * 0.5, x2: width * 0.58, y2: deskY - 72 - shift * 0.8 },
+      { x1: width * 0.66, y1: deskY - 108 - shift * 0.7, x2: width * 0.82, y2: deskY - 76 + shift * 0.6 },
     ];
   }
 
