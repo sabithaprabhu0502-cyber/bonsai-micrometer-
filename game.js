@@ -113,6 +113,8 @@
   let running = false;
   let gameOver = false;
   let score = 0;
+  let currentLevel = 1;
+  const MAX_LEVEL = 2;
   let best = Number(localStorage.getItem('bonsai_micrometer_best') || 0);
   let combo = 1;
   let harmony = 3;
@@ -254,7 +256,7 @@
 
   function updateHUD() {
     scoreVal.textContent = String(score);
-    levelVal.textContent = String(Math.floor(score / 300) + 1);
+    levelVal.textContent = String(currentLevel);
     const remaining = marbles.filter((m) => !m.crossed).length;
     marblesVal.textContent = String(remaining);
     const pct = getCalibrationProgress();
@@ -303,6 +305,7 @@
     running = true;
     gameOver = false;
     score = 0;
+    currentLevel = 1;
     combo = 1;
     harmony = 3;
     cutsMade = 0;
@@ -323,6 +326,28 @@
     updateHUD();
   }
 
+  function advanceOrWin() {
+    if (currentLevel < MAX_LEVEL) {
+      currentLevel++;
+      marbles.forEach((m, idx) => {
+        m.crossed = false;
+        m.t = (idx * 0.16 + 0.05) % 0.8;
+        m.speed = Math.abs(m.speed) * 1.25;
+      });
+      branchKnots.forEach((k) => { k.r = 4; });
+      jawMm = 16.5;
+      thimbleBMm = 4.2;
+      thimbleCMm = 15.8;
+      if (thimbleBSlider) thimbleBSlider.value = String(Math.round((thimbleBMm / MAX_MM) * 1000));
+      if (thimbleCSlider) thimbleCSlider.value = String(Math.round((thimbleCMm / MAX_MM) * 1000));
+      addFloatText(width * 0.5, height * 0.36, `LEVEL ${currentLevel}`, '#8f6514');
+      spawnBurst(width * 0.5, height * 0.42, '#f5c75d', 24);
+      updateHUD();
+    } else {
+      winGame();
+    }
+  }
+
   function winGame() {
     running = false;
     gameOver = true;
@@ -331,8 +356,8 @@
       localStorage.setItem('bonsai_micrometer_best', String(best));
     }
     updateHUD();
-    overlayTitle.textContent = 'Garden Calibrated!';
-    overlayDesc.textContent = 'Every marble crossed the aligned bonsai bridges safely. Your precision brought harmony to the garden.';
+    overlayTitle.textContent = 'Final Victory!';
+    overlayDesc.textContent = 'You conquered both bonsai terrace levels with steady hands and exact calibration.';
     finalScore.textContent = String(score);
     finalCuts.textContent = String(cutsMade);
     finalPerfects.textContent = String(perfects);
@@ -1439,7 +1464,7 @@
             updateHUD();
             if (marbles.every((mb) => mb.crossed)) {
               playSnip('perfect');
-              setTimeout(winGame, 320);
+              setTimeout(advanceOrWin, 320);
             }
           } else {
             spawnBurst(b.x2, b.y2 + 6, '#c45447', 10);
